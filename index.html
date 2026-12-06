@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Parot AI</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#eef5f0;--card:#fff;--ink:#12302a;--mute:#5f7a72;--line:#d3e3da;--acc:#12806a;--onacc:#fff;--sun:#f4b942;--bad:#c4452f}
+@media(prefers-color-scheme:dark){:root:not([data-t=light]){--bg:#0f1b18;--card:#172622;--ink:#e6f2ee;--mute:#8fb0a6;--line:#264039;--acc:#3cc4a4;--onacc:#06201a;--bad:#ff8a73}}
+:root[data-t=dark]{--bg:#0f1b18;--card:#172622;--ink:#e6f2ee;--mute:#8fb0a6;--line:#264039;--acc:#3cc4a4;--onacc:#06201a;--bad:#ff8a73}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top,0) 0 calc(72px + env(safe-area-inset-bottom,0))}
+main{max-width:560px;margin:0 auto;padding:12px}
+h2{font-size:18px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.mute{color:var(--mute);font-size:14px}
+.head{display:flex;align-items:center;gap:14px;padding:6px 0}
+.av{width:84px;height:84px;border-radius:50%;padding:4px;flex:none;position:relative}
+.av .in{width:100%;height:100%;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:36px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.av .st{position:absolute;right:-4px;bottom:-4px;font-size:24px;background:var(--card);border-radius:50%;line-height:1;padding:2px}
+.sm .av{width:40px;height:40px;padding:2px}.sm .av .in{font-size:18px}.sm .av .st{font-size:14px;right:-6px;bottom:-6px}
+.pill{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-weight:600;margin-right:6px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:12px;padding:10px 16px;background:var(--acc);color:var(--onacc);font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+button.sun{background:var(--sun);color:#3a2a00}
+button:disabled{opacity:.5}
+button.w{width:100%}
+input,textarea,select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);margin:4px 0 10px}
+label{font-size:14px;color:var(--mute)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0))}
+nav button{flex:1;background:none;color:var(--mute);padding:6px 0;font-size:12px;font-weight:500;border-radius:10px}
+nav button b{display:block;font-size:22px;font-weight:400}
+nav button.on{color:var(--acc);font-weight:700}
+.task{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.task:last-child{border:0}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.task.d .box{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.task.d span{text-decoration:line-through;color:var(--mute)}
+.fire{font-size:44px;line-height:1}
+.big{font-size:34px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.art{height:64px;border-radius:12px;margin-bottom:8px;display:grid;place-items:center;font-size:34px}
+.post{padding:12px 0;border-bottom:1px solid var(--line)}
+.acts{display:flex;gap:14px;margin-top:8px}
+.acts button{background:none;color:var(--mute);padding:2px 0;font-weight:500}
+.acts .liked{color:var(--bad)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mem button{height:80px;font-size:34px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.mem button.up{background:var(--card)}
+.grain{width:150px;height:150px;border-radius:50%;font-size:64px;background:var(--sun);display:block;margin:16px auto}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90%}
+#toast.on{opacity:1}
+.gate{text-align:center;padding:60px 20px}
+.gate .fire{font-size:64px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<script>
+// Адрес темы ntfy: такой же, как QUESTIONS в parrot_server.py
+const Q = "https://ntfy.sh/parotai-q-a8005a433deff043";
+const TG = window.Telegram && Telegram.WebApp;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S = {p: null, tab: "home", photo: "", posts: [], more: true, shop: null, game: null};
+if (TG) { TG.ready(); TG.expand(); document.documentElement.dataset.t = TG.colorScheme; }
+
+// ---------- связь с сервером ----------
+function api(op, data) {
+  return new Promise(res => {
+    const id = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, "0")).join("");
+    const es = new EventSource(Q + "-a-" + id + "/sse");
+    let sent = false;
+    const done = v => { clearTimeout(t); es.close(); res(v); };
+    const t = setTimeout(() => done({err: "Сервер не отвечает. Попробуйте позже."}), 25000);
+    const go = () => { if (sent) return; sent = true;
+      fetch(Q, {method: "POST", body: JSON.stringify(Object.assign({api: op, id, init: TG ? TG.initData : ""}, data))})
+        .catch(() => done({err: "Нет связи"})); };
+    es.onopen = go; setTimeout(go, 1200);
+    es.addEventListener("message", e => {
+      try { done(JSON.parse(JSON.parse(JSON.parse(e.data).message).a)); } catch (_) { done({err: "Ошибка ответа"}); }
+    });
+  });
+}
+let tt;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2400); }
+async function call(op, data, quiet) {
+  const r = await api(op, data || {});
+  if (r.err === "sub" || r.err === "auth") { S.gate = r; render(); return null; }
+  if (r.err) { toast(r.msg || r.err); return null; }
+  if (r.id) S.p = r;
+  if (r.msg && !quiet) toast(r.msg);
+  return r;
+}
+
+// ---------- общие куски ----------
+function avatar(frame, sticker, inner) {
+  return `<div class="av" style="background:${esc(frame) || "var(--line)"}"><div class="in">${inner}</div>${sticker ? `<span class="st">${esc(sticker)}</span>` : ""}</div>`;
+}
+function me() {
+  const p = S.p;
+  return `<div class="head">${avatar(p.frame, p.sticker, S.photo ? `<img src="${S.photo}" alt="">` : "🦜")}
+    <div class="grow"><div class="big" style="font-size:22px">${esc(p.name) || "Попугайчик"}</div>
+    <div class="mute">${esc(p.pet || p.bird) || "Добавьте питомца в профиле"}</div>
+    <div style="margin-top:6px"><span class="pill">🪶 ${p.coins}</span><span class="pill">🔥 ${p.streak}</span></div></div></div>`;
+}
+const TABS = [["home", "🏡", "Дом"], ["profile", "👤", "Профиль"], ["shop", "🛍️", "Магазин"], ["feed", "💬", "Лента"], ["games", "🎮", "Игры"]];
+
+function render() {
+  const a = $("#app"), nav = $("#nav");
+  if (!TG || !TG.initData) { nav.innerHTML = ""; a.innerHTML = `<div class="gate"><div class="fire">🦜</div><h2>Откройте приложение из Telegram</h2><p class="mute">Нажмите кнопку «Приложение» в чате с ботом.</p></div>`; return; }
+  if (S.gate) {
+    nav.innerHTML = "";
+    if (S.gate.err === "sub") { a.innerHTML = `<div class="gate"><div class="fire">📣</div><h2>Подпишитесь на канал</h2><p class="mute">${esc(S.gate.msg)}</p><button class="w" id="sub">Подписаться</button><p></p><button class="ghost w" id="again">Я подписался</button></div>`;
+      $("#sub").onclick = () => TG.openTelegramLink(S.gate.link); $("#again").onclick = () => { S.gate = null; start(); }; }
+    else a.innerHTML = `<div class="gate"><div class="fire">🔒</div><h2>${esc(S.gate.msg)}</h2></div>`;
+    return;
+  }
+  if (!S.p) { a.innerHTML = `<div class="gate"><div class="fire">🦜</div><p class="mute">Загружаем…</p></div>`; return; }
+  nav.innerHTML = TABS.map(t => `<button class="${S.tab === t[0] ? "on" : ""}" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join("");
+  nav.querySelectorAll("button").forEach(b => b.onclick = () => { S.tab = b.dataset.t; S.game = null; render(); });
+  a.innerHTML = me();
+  ({home: vHome, profile: vProfile, shop: vShop, feed: vFeed, games: vGames})[S.tab](a);
+}
+
+// ---------- дом: огонёк ----------
+const CARE = ["Свежая вода", "Корм и пророст", "Уборка клетки", "Полёт вне клетки", "Игра и общение"];
+const HOURS = [[-1, "Не напоминать"], [8, "В 8:00"], [12, "В 12:00"], [18, "В 18:00"], [20, "В 20:00"], [21, "В 21:00"]];
+function vHome(a) {
+  const p = S.p, done = CARE.filter((_, i) => p.mask >> i & 1).length;
+  a.insertAdjacentHTML("beforeend", `
+  <div class="card"><div class="row"><div class="fire">🔥</div><div class="grow"><div class="big">${p.streak} дн.</div>
+    <div class="mute">Рекорд ${p.best}. Заморозок: ${(p.inv && p.inv.freeze) || 0}</div></div></div>
+    <div class="bar" style="margin-top:12px"><i style="width:${done * 20}%"></i></div>
+    <div class="mute" style="margin-top:6px">Выполнено ${done} из 5. Закройте все пункты, и серия продолжится.</div></div>
+  <div class="card">${CARE.map((c, i) => `<div class="task ${p.mask >> i & 1 ? "d" : ""}" data-i="${i}"><div class="box">${p.mask >> i & 1 ? "✓" : ""}</div><span>${c}</span></div>`).join("")}</div>
+  ${p.daily ? `<button class="sun w" id="daily">🎁 Забрать подарок дня</button>` : `<div class="mute" style="text-align:center">Подарок на сегодня уже получен</div>`}
+  <h2>Напоминание</h2><div class="card"><label>Напомнить про огонёк, если вы не отметили задачи</label>
+    <select id="rem">${HOURS.map(h => `<option value="${h[0]}" ${p.remind === h[0] ? "selected" : ""}>${h[1]}</option>`).join("")}</select>
+    <div class="mute">Напоминание придёт в чат с ботом. Если в нём нет сообщений, напишите боту /start.</div></div>`);
+  a.querySelectorAll(".task").forEach(t => t.onclick = async () => {
+    await call("care", {mask: S.p.mask ^ (1 << t.dataset.i)}); render(); });
+  const d = $("#daily"); if (d) d.onclick = async () => { await call("daily"); render(); };
+  $("#rem").onchange = async e => { await call("profile_set", {remind: +e.target.value}); };
+}
+
+// ---------- профиль ----------
+const STYLES = [["", "Как обычно"], ["short", "Коротко"], ["long", "Подробно"], ["warm", "Тепло"]];
+function vProfile(a) {
+  const p = S.p;
+  a.insertAdjacentHTML("beforeend", `<div class="card">
+  <div class="row" style="margin-bottom:10px"><button class="ghost grow" id="pick">📷 Фото питомца</button>${S.photo ? `<button class="ghost" id="rmph">Убрать</button>` : ""}</div>
+  <input type="file" id="file" accept="image/*" hidden>
+  <label>Ваше имя</label><input id="f_name" maxlength="30" value="${esc(p.name)}">
+  <label>Вид птицы</label><input id="f_bird" maxlength="30" value="${esc(p.bird)}" placeholder="Волнистый попугай">
+  <label>Кличка</label><input id="f_pet" maxlength="30" value="${esc(p.pet)}">
+  <label>О себе</label><input id="f_bio" maxlength="80" value="${esc(p.bio)}">
+  <label>Заметки о питомце. Бот учтёт их в ответах</label><textarea id="f_notes" rows="3" maxlength="200" placeholder="Возраст, привычки, что ест, чем болел">${esc(p.notes)}</textarea>
+  <label>Как отвечать</label><select id="f_style">${STYLES.map(s => `<option value="${s[0]}" ${p.style === s[0] ? "selected" : ""}>${s[1]}</option>`).join("")}</select>
+  <button class="w" id="save">Сохранить</button></div>`);
+  $("#pick").onclick = () => $("#file").click();
+  $("#file").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+    const b64 = await shrink(f); if (!b64) return toast("Не удалось сжать фото");
+    const r = await call("photo_set", {img: b64}); if (r) { S.photo = "data:image/jpeg;base64," + b64; render(); } };
+  const rm = $("#rmph"); if (rm) rm.onclick = async () => { if (await call("photo_set", {img: ""})) { S.photo = ""; render(); } };
+  $("#save").onclick = async () => { const d = {};
+    for (const k of ["name", "bird", "pet", "bio", "notes", "style"]) d[k] = $("#f_" + k).value;
+    await call("profile_set", d); render(); };
+}
+async function shrink(file) { // фото должно уместиться в ~2 КБ: сообщение к серверу ограничено 4 КБ
+  const bmp = await createImageBitmap(file), side = Math.min(bmp.width, bmp.height);
+  for (const sz of [96, 80, 64, 48]) for (const qy of [.7, .55, .4, .3]) {
+    const c = document.createElement("canvas"); c.width = c.height = sz;
+    c.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, sz, sz);
+    const b = c.toDataURL("image/jpeg", qy).split(",")[1];
+    if (b.length <= 2640) return b;
+  }
+}
+
+// ---------- магазин ----------
+async function vShop(a) {
+  if (!S.shop) { a.insertAdjacentHTML("beforeend", `<p class="mute">Загружаем…</p>`); const r = await call("shop", {}, 1); if (!r) return; S.shop = r.items; return render(); }
+  const grp = (k, t) => `<h2>${t}</h2><div class="grid">${S.shop.filter(i => i.kind === k).map(i => `
+    <div class="item"><div class="art" style="background:${k === "frame" ? esc(i.art) : "var(--bg)"}">${k === "frame" ? "" : esc(i.art)}</div>
+    <div style="font-weight:600;font-size:14px;min-height:36px">${esc(i.name)}</div>
+    ${i.own && k !== "item" ? `<button class="${i.on ? "ghost" : ""} w" data-w="${i.id}" data-k="${k}" data-on="${i.on ? 1 : 0}">${i.on ? "Снять" : "Надеть"}</button>`
+      : `<button class="sun w" data-b="${i.id}">🪶 ${i.price}${i.own ? " · есть " + i.own : ""}</button>`}</div>`).join("")}</div>`;
+  a.insertAdjacentHTML("beforeend", grp("frame", "Рамки для профиля") + grp("sticker", "Стикеры") + grp("item", "Полезное"));
+  a.querySelectorAll("[data-b]").forEach(b => b.onclick = async () => { const r = await call("buy", {item: b.dataset.b}); if (r) { S.shop = r.items; render(); } });
+  a.querySelectorAll("[data-w]").forEach(b => b.onclick = async () => {
+    const r = await call("equip", {item: b.dataset.on === "1" ? "" : b.dataset.w, kind: b.dataset.k}); if (r) { S.shop = r.items; await call("profile", {}, 1); render(); } });
+}
+
+// ---------- лента ----------
+const ago = s => s < 60 ? "сейчас" : s < 3600 ? Math.floor(s / 60) + " мин" : s < 86400 ? Math.floor(s / 3600) + " ч" : Math.floor(s / 86400) + " дн";
+async function loadFeed(more) {
+  const r = await call("feed", {before: more && S.posts.length ? S.posts[S.posts.length - 1].i : 0}, 1); if (!r) return;
+  S.posts = more ? S.posts.concat(r.posts) : r.posts; S.more = r.posts.length >= 5; render();
+}
+function vFeed(a) {
+  if (!S.fed) { S.fed = 1; loadFeed(0); }
+  a.insertAdjacentHTML("beforeend", `<div class="card"><textarea id="txt" rows="2" maxlength="200" placeholder="Расскажите, чему научился питомец"></textarea>
+    <button class="w" id="pub">Опубликовать</button><div class="mute" style="margin-top:6px">Без ссылок. До 3 постов в сутки, +2 пера за пост.</div></div>
+    <div class="card" style="padding:4px 14px">${S.posts.length ? S.posts.map(p => `<div class="post"><div class="row sm">${avatar(p.f, p.s, "🦜")}
+      <div class="grow"><b>${esc(p.n)}</b> <span class="mute">${ago(p.a)}</span></div></div>
+      <div style="margin-top:8px;white-space:pre-wrap;word-break:break-word">${esc(p.t)}</div>
+      <div class="acts">${p.m ? `<button data-d="${p.i}">Удалить</button>` : `<button class="${p.k ? "liked" : ""}" data-l="${p.i}">${p.k ? "❤️" : "🤍"} ${p.l}</button><button data-r="${p.i}">Пожаловаться</button>`}</div></div>`).join("")
+      : `<p class="mute">Пока пусто. Напишите первый пост.</p>`}${S.more && S.posts.length ? `<button class="ghost w" id="more" style="margin:10px 0">Ещё</button>` : ""}</div>`);
+  $("#pub").onclick = async () => { const r = await call("post", {text: $("#txt").value}); if (r) { S.posts = r.posts; S.more = r.posts.length >= 5; render(); } };
+  const m = $("#more"); if (m) m.onclick = () => loadFeed(1);
+  a.querySelectorAll("[data-l]").forEach(b => b.onclick = async () => { const r = await call("like", {id: +b.dataset.l}, 1);
+    if (r) { S.posts = S.posts.map(p => p.i === r.post.i ? r.post : p); render(); } });
+  a.querySelectorAll("[data-r]").forEach(b => b.onclick = () => call("report", {id: +b.dataset.r}));
+  a.querySelectorAll("[data-d]").forEach(b => b.onclick = async () => { await call("del", {id: +b.dataset.d}); S.posts = S.posts.filter(p => p.i !== +b.dataset.d); render(); });
+}
+
+// ---------- игры ----------
+const QZ = [["Какая клетка лучше?", ["Круглая", "Прямоугольная", "С куполом"], 1], ["Какие жердочки нужны?", ["Пластиковые", "Из веток плодовых деревьев", "Металлические"], 1],
+  ["Из чего лучше миска?", ["Пластик", "Нержавейка", "Дерево"], 1], ["Сколько сухого зерна в рационе максимум?", ["Около 30%", "80%", "100%"], 0],
+  ["Можно ли держать зеркало в клетке?", ["Да", "Нет: стресс и кладка яиц", "Только днём"], 1], ["Сколько часов темноты нужно птице?", ["4–6", "10–12", "2–3"], 1],
+  ["Птица стала вялой и взъерошенной", ["Лечить самому", "Срочно к орнитологу", "Подождать неделю"], 1], ["Что смертельно опасно?", ["Тефлон при нагреве", "Ветка яблони", "Пророщенное просо"], 0],
+  ["Как часто купать?", ["2–3 раза в неделю", "Каждый час", "Никогда"], 0], ["Как приручать?", ["Подрезать крылья", "Лакомство с руки и терпение", "Морить голодом"], 1]];
+const FD = [["🥕 Морковь", 1], ["🥑 Авокадо", 0], ["🍎 Яблоко без косточек", 1], ["🍫 Шоколад", 0], ["🥦 Брокколи", 1], ["🧅 Лук", 0], ["🌱 Пророщенное просо", 1], ["☕ Кофе", 0], ["🎃 Тыква", 1], ["🧂 Соль", 0]];
+const shuf = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+function vGames(a) {
+  const g = S.game;
+  if (!g) {
+    a.insertAdjacentHTML("beforeend", `<h2>Игры за перья</h2>` + [["quiz", "🧠", "Викторина", "10 вопросов о птицах"], ["food", "🥕", "Можно или нельзя", "Что можно давать попугаю"],
+      ["memory", "🃏", "Найди пары", "Три пары карточек"], ["grain", "🌾", "Зёрнышки", "Нажимайте 15 секунд"]].map(x =>
+      `<div class="card row" data-g="${x[0]}" style="cursor:pointer"><div class="fire" style="font-size:36px">${x[1]}</div><div class="grow"><b>${x[2]}</b><div class="mute">${x[3]}</div></div></div>`).join("") +
+      `<div class="mute">За каждую игру в день ограничено число перьев.</div>`);
+    a.querySelectorAll("[data-g]").forEach(c => c.onclick = () => startGame(c.dataset.g)); return;
+  }
+  if (g.over) { a.insertAdjacentHTML("beforeend", `<div class="card" style="text-align:center"><div class="big">${g.msg}</div><p class="mute">Результат: ${g.score}</p>
+    <button class="w" id="again">Ещё раз</button><p></p><button class="ghost w" id="back">К списку игр</button></div>`);
+    $("#again").onclick = () => startGame(g.id); $("#back").onclick = () => { S.game = null; render(); }; return; }
+  if (g.id === "quiz" || g.id === "food") {
+    const x = g.list[g.n], isQ = g.id === "quiz";
+    a.insertAdjacentHTML("beforeend", `<div class="card"><div class="mute">${g.n + 1} из ${g.list.length}</div><h2 style="margin-top:6px">${esc(isQ ? x[0] : x[0])}</h2>
+      ${isQ ? x[1].map((o, i) => `<button class="opt" data-a="${i}">${esc(o)}</button>`).join("") : `<button class="opt" data-a="1">Можно</button><button class="opt" data-a="0">Нельзя</button>`}</div>`);
+    a.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { if (+b.dataset.a === x[isQ ? 2 : 1]) g.score++; g.n++; g.n >= g.list.length ? finish() : render(); });
+  } else if (g.id === "memory") {
+    a.insertAdjacentHTML("beforeend", `<div class="card"><div class="mute">Ходов: ${g.moves}</div><div class="mem">${g.cards.map((c, i) =>
+      `<button class="${g.up.includes(i) || g.done.includes(i) ? "up" : ""}" data-c="${i}">${g.up.includes(i) || g.done.includes(i) ? c : "?"}</button>`).join("")}</div></div>`);
+    a.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const i = +b.dataset.c;
+      if (g.lock || g.up.includes(i) || g.done.includes(i)) return;
+      g.up.push(i); render();
+      if (g.up.length === 2) { g.moves++; g.lock = 1;
+        setTimeout(() => { if (g.cards[g.up[0]] === g.cards[g.up[1]]) g.done.push(...g.up); g.up = []; g.lock = 0;
+          if (g.done.length === 6) { g.score = g.moves <= 5 ? 3 : g.moves <= 8 ? 2 : 1; finish(); } else render(); }, 700); } });
+  } else {
+    a.insertAdjacentHTML("beforeend", `<div class="card" style="text-align:center"><div class="big" id="gs">${g.score}</div><div class="bar"><i id="gb" style="width:${g.t / 15 * 100}%"></i></div>
+      <button class="grain" id="tap">🌾</button><div class="mute">Нажимайте на зёрнышко</div></div>`);
+    $("#tap").onclick = () => { if (!g.t0) { g.t0 = Date.now(); g.iv = setInterval(() => { g.t = Math.max(0, 15 - (Date.now() - g.t0) / 1000); const b = $("#gb"); if (b) b.style.width = g.t / 15 * 100 + "%";
+      if (g.t <= 0) { clearInterval(g.iv); finish(); } }, 200); } g.score++; $("#gs").textContent = g.score; };
+  }
+}
+function startGame(id) {
+  const g = {id, score: 0, n: 0, over: false};
+  if (id === "quiz") g.list = shuf(QZ); if (id === "food") g.list = shuf(FD);
+  if (id === "memory") Object.assign(g, {cards: shuf(["🦜", "🦜", "🌽", "🌽", "🍎", "🍎"]), up: [], done: [], moves: 0});
+  if (id === "grain") g.t = 15;
+  S.game = g; render();
+}
+async function finish() {
+  const g = S.game; if (g.iv) clearInterval(g.iv);
+  const r = await call("game", {g: g.id, score: g.score}, 1);
+  g.over = true; g.msg = r ? r.msg : "Готово"; render();
+}
+
+// ---------- старт ----------
+async function start() {
+  render();
+  if (!TG || !TG.initData) return;
+  const r = await call("profile", {}, 1); if (!r) return;
+  render();
+  call("profile_set", {tz: -new Date().getTimezoneOffset()}, 1);
+  if (r.photo) { const p = await api("photo_get", {}); if (p.img) { S.photo = p.img; render(); } }
+}
+start();
+</script>
+</body>
+</html>
